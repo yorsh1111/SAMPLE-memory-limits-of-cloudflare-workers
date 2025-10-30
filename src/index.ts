@@ -79,16 +79,20 @@ app.get('/files/:id', async (c) => {
       )
     }
 
-    // ArrayBufferとして展開
-    const arrayBuffer = await object.arrayBuffer()
+    // ファイルをストリームとして取得
+    const stream = object.body
 
     // レスポンスヘッダーを設定してファイルを返す
     const headers = new Headers()
     headers.set('Content-Type', object.httpMetadata?.contentType || 'application/octet-stream')
     headers.set('Content-Disposition', `attachment; filename="${fileId}"`)
-    headers.set('Content-Length', String(arrayBuffer.byteLength))
+    
+    // ストリームを使用するため、Content-Lengthはオブジェクトのサイズから設定
+    if (object.size) {
+      headers.set('Content-Length', String(object.size))
+    }
 
-    return new Response(arrayBuffer, {
+    return new Response(stream, {
       status: 200,
       headers,
     })
